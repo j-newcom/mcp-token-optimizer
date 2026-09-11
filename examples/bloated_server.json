@@ -1,0 +1,107 @@
+[
+  {
+    "name": "get_inventory_levels",
+    "description": "Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. Returns current on-hand inventory for a given SKU at a specific distribution center, including available, reserved, and in-transit quantities broken out separately. Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. ",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "description": "The product SKU identifier.",
+          "default": null
+        },
+        "location": {
+          "type": "string",
+          "description": ""
+        }
+      },
+      "required": [
+        "sku"
+      ]
+    }
+  },
+  {
+    "name": "get_demand_forecast",
+    "description": "Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. Returns the forward demand forecast for a SKU at a location over a specified horizon in weeks, using the platform's statistical forecasting engine. Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. ",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "description": ""
+        },
+        "location": {
+          "type": "string",
+          "description": "",
+          "default": null
+        },
+        "horizon_weeks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 52,
+          "description": "Forecast horizon in weeks."
+        }
+      },
+      "required": [
+        "sku",
+        "location",
+        "horizon_weeks"
+      ]
+    }
+  },
+  {
+    "name": "create_purchase_order",
+    "description": "Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. Creates a new purchase order with a supplier for a specified SKU and quantity, with optional priority and delivery date fields. Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. ",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "supplier_id": {
+          "type": "string",
+          "description": "Supplier identifier."
+        },
+        "sku": {
+          "type": "string",
+          "description": "",
+          "default": null
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Units to order."
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "expedited",
+            "emergency"
+          ],
+          "description": "Order priority."
+        }
+      },
+      "required": [
+        "supplier_id",
+        "sku",
+        "quantity"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_supplier_status",
+    "description": "Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. Returns the risk score, average lead time, and on-time delivery rate for a given supplier. Use this tool to interact with the enterprise supply chain data platform. This tool is part of the standard supply chain toolkit and follows the organization's data governance policies. Always ensure you have the proper permissions before calling this tool. ",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "supplier_id": {
+          "type": "string",
+          "description": "",
+          "default": null
+        }
+      },
+      "required": [
+        "supplier_id"
+      ]
+    }
+  }
+]
