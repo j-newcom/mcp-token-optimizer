@@ -17,7 +17,7 @@ def main():
     tools = json.load(open(os.path.join(here, "bloated_server.json")))
 
     print("=" * 64)
-    print("  MCP TOKEN OPTIMIZER — Basic Usage")
+    print("  MCP TOKEN OPTIMIZER: Basic Usage")
     print("=" * 64)
 
     fp = measure_server(tools)

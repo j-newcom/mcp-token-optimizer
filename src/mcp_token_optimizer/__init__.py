@@ -1,10 +1,10 @@
-"""MCP Token Optimizer — measure and shrink the token footprint of MCP tool definitions.
+"""MCP Token Optimizer: measure and shrink the token footprint of MCP tool definitions.
 
 Public API:
 - estimate_tokens(obj)      : heuristic token count for a string or JSON-able object
-- measure_server(tools)     : ServerFootprint — total + per-tool token estimates
-- diagnose(tools)           : list[Finding] — named bloat sources
-- optimize(tools, options)  : OptimizationResult — leaner tools + savings + report
+- measure_server(tools)     : ServerFootprint, total + per-tool token estimates
+- diagnose(tools)           : list[Finding], named bloat sources
+- optimize(tools, options)  : OptimizationResult, leaner tools + savings + report
 
 Zero runtime dependencies (standard library only). Heuristic token estimates are
 model-agnostic and intended for relative comparison and before/after savings, not
@@ -42,7 +42,7 @@ def estimate_tokens(obj: Any) -> int:
 
     Blends the ~4-chars-per-token heuristic with a structural token count so
     that punctuation-heavy JSON (braces, quotes, colons) is not undercounted.
-    Model-agnostic — use for relative comparison and before/after deltas, not
+    Model-agnostic. Use for relative comparison and before/after deltas, not
     billing-exact counts.
     """
     if not isinstance(obj, str):
@@ -56,7 +56,7 @@ def estimate_tokens(obj: Any) -> int:
     # Component 1: classic characters/4 heuristic.
     char_estimate = len(text) / 4.0
 
-    # Component 2: structural token count — words plus standalone punctuation,
+    # Component 2: structural token count of words plus standalone punctuation,
     # which BPE tokenizers tend to split on.
     word_count = 0
     in_word = False

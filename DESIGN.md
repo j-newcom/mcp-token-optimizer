@@ -1,34 +1,34 @@
-# mcp-token-optimizer — Design Document
+# mcp-token-optimizer: Design Document
 
-**Status:** v0.1.1 implemented; v2 items open (see section 11) · **Author:** Justin Newcom (j-newcom) · **Date:** 2026-09-11 **Origin:** Suggested by Justin Muller (Principal Applied AI Architect) during PR #84 review — "an MCP optimizer focused on token minimization, because a lot of customers who jumped on the MCP bandwagon early are now stuck with bloated MCP servers that consume context windows."
+**Status:** v0.1.1 implemented; v2 items open (see section 11) · **Author:** Justin Newcom (j-newcom) · **Date:** 2026-09-11 **Origin:** Suggested by Justin Muller (Principal Applied AI Architect) during PR #84 review: "an MCP optimizer focused on token minimization, because a lot of customers who jumped on the MCP bandwagon early are now stuck with bloated MCP servers that consume context windows."
 
 ---
 
 ## 1. Problem
 
-Every MCP server advertises its capabilities through a `tools/list` response — each tool carries a `name`, `description`, and `inputSchema` (JSON Schema). An agent must load **all** of this into its context window *before doing any work*. In practice:
+Every MCP server advertises its capabilities through a `tools/list` response. Each tool carries a `name`, `description`, and `inputSchema` (JSON Schema). An agent must load **all** of this into its context window *before doing any work*. In practice:
 
-- A verbose server with 15–30 tools can spend **10,000–40,000+ tokens** purely on tool definitions.
+- A verbose server with 15 to 30 tools can spend **10,000 to 40,000+ tokens** purely on tool definitions.
 - Load several servers at once and the tool boilerplate alone can consume a large fraction of the context window.
 - The bloat is usually **accidental**: copy-pasted description boilerplate, over-long prose, redundant schema fragments, unused optional fields, and tools that are rarely (or never) called.
 
-As the industry shifts toward context engineering, teams need a way to **measure** this footprint and **shrink it safely** — without breaking the agent's ability to discover and call the right tool.
+As the industry shifts toward context engineering, teams need a way to **measure** this footprint and **shrink it safely**, without breaking the agent's ability to discover and call the right tool.
 
 ## 2. Goals / Non-Goals
 
 ### Goals
 
-- **Measure** the token footprint of an MCP server's `tools/list` payload — total and per-tool.
+- **Measure** the token footprint of an MCP server's `tools/list` payload: total and per-tool.
 - **Diagnose** the specific sources of bloat (which tools, which fields).
 - **Optimize** the payload with safe, reversible transformations, reporting before/after token counts and % saved.
-- **Stay honest**: non-destructive by default — emit an optimized copy + a diff/report, never silently mutate the source.
-- **House style**: zero runtime dependencies (stdlib only), MIT, CI on Python 3.9–3.12, `uv`-friendly, runnable example + tests. Consistent with `mcp-enterprise-patterns` and `mcp-client-testing`.
+- **Stay honest**: non-destructive by default. Emit an optimized copy + a diff/report, never silently mutate the source.
+- **House style**: zero runtime dependencies (stdlib only), MIT, CI on Python 3.9 to 3.12, `uv`-friendly, runnable example + tests. Consistent with `mcp-enterprise-patterns` and `mcp-client-testing`.
 
 ### Non-Goals
 
-- Not a live MCP proxy/gateway — it operates on `tools/list` JSON (from a file, or captured output), not a running server connection.
-- Not a tokenizer library — token counts are **heuristic estimates** (see §5), good for relative comparison and savings measurement, not billing-exact.
-- Does not rewrite server *code* — it optimizes the **advertised tool definitions**.
+- Not a live MCP proxy/gateway. It operates on `tools/list` JSON (from a file, or captured output), not a running server connection.
+- Not a tokenizer library. Token counts are **heuristic estimates** (see §5), good for relative comparison and savings measurement, not billing-exact.
+- Does not rewrite server *code*. It optimizes the **advertised tool definitions**.
 
 ## 3. Portfolio Fit
 
@@ -59,7 +59,7 @@ A blended estimator that approximates common BPE tokenizers without external lib
 - Adjustment: blend with a word/punctuation count so structure-heavy JSON (lots of braces, quotes, colons) isn't under-counted.
 - Calibrated against typical `cl100k`/Claude ratios so estimates land within a reasonable band for *relative* comparison.
 
-> **Rationale:** the tool's value is measuring **relative** bloat and **before/after** deltas. A heuristic is model-agnostic and dependency-free. An optional `[exact]` extra could later add `tiktoken` for exact OpenAI counts — deferred, not in v1.
+> **Rationale:** the tool's value is measuring **relative** bloat and **before/after** deltas. A heuristic is model-agnostic and dependency-free. An optional `[exact]` extra could later add `tiktoken` for exact OpenAI counts (deferred, not in v1).
 
 ## 6. Bloat Findings (what it detects)
 
@@ -76,15 +76,15 @@ A blended estimator that approximates common BPE tokenizers without external lib
 
 Applied conservatively; each reports its own savings and can be toggled:
 
-1. **Trim descriptions** — cap at N chars on a sentence boundary; strip boilerplate prefixes/suffixes. Preserve the first, most informative sentence.
-2. **Collapse whitespace** — normalize runs of spaces/newlines in descriptions.
-3. **Prune empty/redundant schema keys** — drop `"default": null`, empty `"description": ""`, `additionalProperties` restatements that match the default.
-4. **De-duplicate boilerplate** — factor repeated phrasing (report-only in v1; auto-rewrite behind a flag).
-5. **Optional: drop unused tools** — only when a usage log is supplied and `--drop-unused` is set.
+1. **Trim descriptions**: cap at N chars on a sentence boundary; strip boilerplate prefixes/suffixes. Preserve the first, most informative sentence.
+2. **Collapse whitespace**: normalize runs of spaces/newlines in descriptions.
+3. **Prune empty/redundant schema keys**: drop `"default": null`, empty `"description": ""`, `additionalProperties` restatements that match the default.
+4. **De-duplicate boilerplate**: factor repeated phrasing (report-only in v1; auto-rewrite behind a flag).
+5. **Optional: drop unused tools** (only when a usage log is supplied and `--drop-unused` is set).
 
 **Safety guardrails**
 
-- Never removes a `required` field, an `enum`, a type, or a constraint (`minimum`/`maximum`/`format`) — anything that changes tool *semantics* is off-limits.
+- Never removes a `required` field, an `enum`, a type, or a constraint (`minimum`/`maximum`/`format`). Anything that changes tool *semantics* is off-limits.
 - Never touches tool `name`s (agents match on them).
 - Output is a new file + a report; source is untouched unless `--in-place` is explicitly passed. With `--in-place` the original is saved as `FILE.bak`, and the command refuses to run if that backup already exists.
 
@@ -118,7 +118,7 @@ mcp-token-optimizer/
 ├── LICENSE                      # MIT
 ├── pyproject.toml               # stdlib-only; hatchling; py>=3.9
 ├── .gitignore
-├── .github/workflows/ci.yml     # matrix 3.9–3.12: pytest + run example
+├── .github/workflows/ci.yml     # matrix 3.9 to 3.12: pytest + run example
 ├── src/mcp_token_optimizer/
 │   ├── __init__.py              # estimate_tokens, measure_server, diagnose, optimize, dataclasses
 │   ├── findings.py              # bloat-detection rules
@@ -136,10 +136,10 @@ mcp-token-optimizer/
 
 ## 10. Success Criteria (v1)
 
-- On the synthetic `bloated_server.json`, `optimize` achieves a **meaningful token reduction** (target ≥ 30%) with **zero semantic changes** (all names, required fields, enums, constraints preserved — asserted in tests).
+- On the synthetic `bloated_server.json`, `optimize` achieves a **meaningful token reduction** (target ≥ 30%) with **zero semantic changes** (all names, required fields, enums, constraints preserved; asserted in tests).
 - `measure` per-tool numbers sum to the server total.
 - Safety tests prove no `required`/`enum`/type/constraint is ever dropped.
-- CI green on 3.9–3.12; example runs standalone; zero runtime deps.
+- CI green on 3.9 to 3.12; example runs standalone; zero runtime deps.
 
 ## 11. Open Questions and Decisions
 
@@ -147,8 +147,8 @@ Confirmed Sep 11, 2026: (1) rewriting stays report-only and auto-trim is on; (2)
 
 Original questions:
 
-1. **Scope of auto-rewrite:** should description **rewriting** (beyond trimming) be in v1, or report-only? Rewriting risks changing tool-selection behavior — I lean report-only for v1, auto-trim on.
+1. **Scope of auto-rewrite:** should description **rewriting** (beyond trimming) be in v1, or report-only? Rewriting risks changing tool-selection behavior. I lean report-only for v1, auto-trim on.
 2. **Unused-tool detection:** include the optional usage-log input in v1, or defer to v2?
-3. **Repo name:** `mcp-token-optimizer` (clear) vs. `mcp-context-optimizer` (broader framing Muller used — "consuming context windows"). I lean `mcp-token-optimizer`.
-4. **License:** MIT (matches `mcp-client-testing`) — confirm, vs Apache-2.0 like some of your others.
+3. **Repo name:** `mcp-token-optimizer` (clear) vs. `mcp-context-optimizer` (broader framing Muller used: "consuming context windows"). I lean `mcp-token-optimizer`.
+4. **License:** MIT (matches `mcp-client-testing`). Confirm, vs Apache-2.0 like some of your others.
 

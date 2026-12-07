@@ -1,7 +1,7 @@
 """Bloat-detection rules for MCP tool definitions.
 
 Each rule inspects a tools/list payload and returns Finding objects describing
-specific, named sources of token bloat. Findings are advisory — they explain
+specific, named sources of token bloat. Findings are advisory. They explain
 where tokens are going and which optimizations would help.
 """
 
