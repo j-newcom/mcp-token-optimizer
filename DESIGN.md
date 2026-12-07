@@ -1,6 +1,6 @@
 # mcp-token-optimizer: Design Document
 
-**Status:** v0.1.1 implemented; v2 items open (see section 11) · **Author:** Justin Newcom (j-newcom) · **Date:** 2026-09-11 **Origin:** Suggested by Justin Muller (Principal Applied AI Architect) during PR #84 review: "an MCP optimizer focused on token minimization, because a lot of customers who jumped on the MCP bandwagon early are now stuck with bloated MCP servers that consume context windows."
+**Status:** v0.1.1 implemented; v2 items open (see section 11) · **Author:** Justin Newcom (j-newcom) · **Date:** 2026-09-11 **Origin:** Suggested by Justin Muller (Principal Applied AI Architect) during PR #84 review. His idea was an MCP optimizer focused on token minimization, for customers whose early MCP servers are bloated and consume their context windows.
 
 ---
 
@@ -149,6 +149,6 @@ Original questions:
 
 1. **Scope of auto-rewrite:** should description **rewriting** (beyond trimming) be in v1, or report-only? Rewriting risks changing tool-selection behavior. I lean report-only for v1, auto-trim on.
 2. **Unused-tool detection:** include the optional usage-log input in v1, or defer to v2?
-3. **Repo name:** `mcp-token-optimizer` (clear) vs. `mcp-context-optimizer` (broader framing Muller used: "consuming context windows"). I lean `mcp-token-optimizer`.
+3. **Repo name:** `mcp-token-optimizer` (clear) vs. `mcp-context-optimizer` (broader framing that follows Muller's point about context windows). I lean `mcp-token-optimizer`.
 4. **License:** MIT (matches `mcp-client-testing`). Confirm, vs Apache-2.0 like some of your others.
 
