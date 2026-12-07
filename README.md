@@ -24,6 +24,9 @@ mcp-token-optimizer diagnose examples/bloated_server.json
 
 # Produce a leaner payload and report savings
 mcp-token-optimizer optimize examples/bloated_server.json --out tools.optimized.json
+
+# Or rewrite a file in place. The original is saved as my_tools.json.bak
+mcp-token-optimizer optimize my_tools.json --in-place
 ```
 
 Or from Python:
@@ -70,7 +73,7 @@ The optimizer **never** changes what a tool does. It will not:
 
 - alter or remove tool **names** (agents match on them)
 - remove **required** fields, **enums**, **types**, or value **constraints** (`minimum`/`maximum`/`format`)
-- mutate your source payload — it returns a new list; write it out explicitly with `--out` or `--in-place`
+- mutate your source payload — it returns a new list; write it out explicitly with `--out`, or use `--in-place`, which saves the original as `FILE.bak` first
 
 These guarantees are enforced by the test suite.
 
@@ -92,7 +95,11 @@ python examples/basic_usage.py
 
 ## Roadmap
 
-- **v2:** usage-log-driven detection of unused tools (`--drop-unused`), optional `tiktoken` exact-count backend, description rewriting behind a flag.
+- **v2:** usage-log-driven detection of unused tools (`--drop-unused`), optional `tiktoken` exact-count backend, description rewriting behind a flag, enabled only after a tool-selection accuracy check passes.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -1,6 +1,6 @@
 # mcp-token-optimizer — Design Document
 
-**Status:** DRAFT for review · **Author:** Justin Newcom (j-newcom) · **Date:** 2026-09-11 **Origin:** Suggested by Justin Muller (Principal Applied AI Architect) during PR #84 review — "an MCP optimizer focused on token minimization, because a lot of customers who jumped on the MCP bandwagon early are now stuck with bloated MCP servers that consume context windows."
+**Status:** v0.1.1 implemented; v2 items open (see section 11) · **Author:** Justin Newcom (j-newcom) · **Date:** 2026-09-11 **Origin:** Suggested by Justin Muller (Principal Applied AI Architect) during PR #84 review — "an MCP optimizer focused on token minimization, because a lot of customers who jumped on the MCP bandwagon early are now stuck with bloated MCP servers that consume context windows."
 
 ---
 
@@ -86,7 +86,7 @@ Applied conservatively; each reports its own savings and can be toggled:
 
 - Never removes a `required` field, an `enum`, a type, or a constraint (`minimum`/`maximum`/`format`) — anything that changes tool *semantics* is off-limits.
 - Never touches tool `name`s (agents match on them).
-- Output is a new file + a report; source is untouched unless `--in-place` is explicitly passed.
+- Output is a new file + a report; source is untouched unless `--in-place` is explicitly passed. With `--in-place` the original is saved as `FILE.bak`, and the command refuses to run if that backup already exists.
 
 ## 8. Public API (sketch)
 
@@ -106,6 +106,7 @@ CLI:
 mcp-token-optimizer measure  tools.json
 mcp-token-optimizer diagnose tools.json
 mcp-token-optimizer optimize tools.json --out tools.optimized.json --max-desc 300
+mcp-token-optimizer optimize tools.json --in-place   # saves tools.json.bak first
 
 ```
 
@@ -128,6 +129,7 @@ mcp-token-optimizer/
 │   └── basic_usage.py           # measure → diagnose → optimize, prints savings
 └── tests/
     ├── conftest.py
+    ├── test_cli.py              # CLI behavior, including --out and --in-place
     └── test_optimizer.py        # estimator sanity, findings, safety guarantees, savings > 0
 
 ```
@@ -139,7 +141,11 @@ mcp-token-optimizer/
 - Safety tests prove no `required`/`enum`/type/constraint is ever dropped.
 - CI green on 3.9–3.12; example runs standalone; zero runtime deps.
 
-## 11. Open Questions for Justin
+## 11. Open Questions and Decisions
+
+Confirmed Sep 11, 2026: (1) rewriting stays report-only and auto-trim is on; (2) unused-tool detection is deferred to v2; (3) the name stays `mcp-token-optimizer`; (4) the license is MIT. Still open for v2: a tool-selection accuracy check that must pass before any rewriting is applied.
+
+Original questions:
 
 1. **Scope of auto-rewrite:** should description **rewriting** (beyond trimming) be in v1, or report-only? Rewriting risks changing tool-selection behavior — I lean report-only for v1, auto-trim on.
 2. **Unused-tool detection:** include the optional usage-log input in v1, or defer to v2?
